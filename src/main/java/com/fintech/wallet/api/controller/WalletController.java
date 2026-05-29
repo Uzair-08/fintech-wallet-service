@@ -1,6 +1,7 @@
 package com.fintech.wallet.api.controller;
 
 import com.fintech.wallet.dto.*;
+import com.fintech.wallet.enums.Currency;
 import com.fintech.wallet.model.AuthenticatedUser;
 import com.fintech.wallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -67,7 +68,7 @@ public class WalletController {
     @Operation(summary = "Find wallet by user and currency (internal)")
     public ResponseEntity<WalletResponse> findByUserAndCurrency(@RequestParam Integer userId,
                                                                   @RequestParam String currency) {
-        var curr = com.fintech.wallet.enums.Currency.valueOf(currency);
+        var curr = Currency.valueOf(currency);
         var wallet = walletService.getOrCreateWallet(userId, curr);
         return ResponseEntity.ok(mapper.toWalletResponse(wallet));
     }

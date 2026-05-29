@@ -1,5 +1,7 @@
-package com.fintech.wallet.exception;
+package com.fintech.wallet.advice;
 
+import com.fintech.wallet.exception.InsufficientFundsException;
+import com.fintech.wallet.exception.ResourceNotFoundException;
 import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

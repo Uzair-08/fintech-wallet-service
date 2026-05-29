@@ -9,7 +9,8 @@ import java.math.BigDecimal;
 @Data
 public class DepositRequest {
 
-    @NotNull
+    @NotNull(message = "{validation.amount.required}")
     @DecimalMin(value = "0.00000001", message = "{validation.amount.positive}")
     private BigDecimal amount;
 }
+

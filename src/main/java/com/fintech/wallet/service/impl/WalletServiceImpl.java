@@ -1,6 +1,7 @@
 package com.fintech.wallet.service.impl;
 
 import com.fintech.wallet.client.LedgerServiceClient;
+import com.fintech.wallet.constants.WalletConstants;
 import com.fintech.wallet.dto.CreateWalletRequest;
 import com.fintech.wallet.dto.TransferRequest;
 import com.fintech.wallet.enums.Currency;
@@ -17,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -64,6 +67,7 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    @Transactional
     public Wallet deposit(Integer userId, Integer walletId, BigDecimal amount) {
         log.info("DEPOSIT BEGIN | userId={} | walletId={} | amount={}", userId, walletId, amount);
 
@@ -84,6 +88,7 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    @Transactional
     public Wallet withdraw(Integer userId, Integer walletId, BigDecimal amount) {
         log.info("WITHDRAW BEGIN | userId={} | walletId={} | amount={}", userId, walletId, amount);
 
@@ -106,7 +111,7 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional(readOnly = true)
     public Wallet findSystemWallet(Currency currency) {
-        return walletRepository.findByUserIdAndCurrency(com.fintech.wallet.constants.WalletConstants.SYSTEM_USER_ID, currency)
+        return walletRepository.findByUserIdAndCurrency(WalletConstants.SYSTEM_USER_ID, currency)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         messageSource.getMessage("error.system.wallet.not.found", new Object[]{currency}, Locale.getDefault())));
     }
@@ -123,6 +128,41 @@ public class WalletServiceImpl implements WalletService {
                             .systemWallet(false)
                             .active(true).build());
                 });
+    }
+
+    @Override
+    @Transactional
+    public Wallet toggleFreeze(Integer walletId) {
+        Wallet wallet = walletRepository.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("error.wallet.not.found.by.id", new Object[]{walletId}, Locale.getDefault())));
+        boolean newState = !Boolean.TRUE.equals(wallet.getActive());
+        wallet.setActive(newState);
+        Wallet saved = walletRepository.save(wallet);
+        log.info("TOGGLE_FREEZE | walletId={} | active={}", walletId, newState);
+        return saved;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Currency, BigDecimal> getLiquidityMetrics() {
+        return walletRepository.findAll().stream()
+                .filter(w -> !Boolean.TRUE.equals(w.getSystemWallet()))
+                .collect(Collectors.groupingBy(
+                        Wallet::getCurrency,
+                        Collectors.reducing(BigDecimal.ZERO, Wallet::getAvailableBalance, BigDecimal::add)
+                ));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Currency, BigDecimal> getRevenueMetrics() {
+        return walletRepository.findAll().stream()
+                .filter(w -> WalletConstants.COMMISSION_USER_ID == w.getUserId())
+                .collect(Collectors.groupingBy(
+                        Wallet::getCurrency,
+                        Collectors.reducing(BigDecimal.ZERO, Wallet::getAvailableBalance, BigDecimal::add)
+                ));
     }
 
     private void validateOwnership(Integer userId, Wallet wallet) {

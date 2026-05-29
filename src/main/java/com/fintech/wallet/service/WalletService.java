@@ -6,6 +6,7 @@ import com.fintech.wallet.entity.Wallet;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public interface WalletService {
 
@@ -22,4 +23,20 @@ public interface WalletService {
     Wallet findSystemWallet(Currency currency);
 
     Wallet getOrCreateWallet(Integer userId, Currency currency);
+
+    /**
+     * Toggle the frozen/active state of a wallet. Returns the updated wallet.
+     */
+    Wallet toggleFreeze(Integer walletId);
+
+    /**
+     * Returns total available balance grouped by currency for all non-system wallets.
+     */
+    Map<Currency, BigDecimal> getLiquidityMetrics();
+
+    /**
+     * Returns total available balance grouped by currency for commission wallets only.
+     */
+    Map<Currency, BigDecimal> getRevenueMetrics();
 }
+
