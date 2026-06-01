@@ -35,6 +35,12 @@ public class WalletServiceImpl implements WalletService {
     public Wallet createWallet(Integer userId, CreateWalletRequest request) {
         log.debug("CREATE_WALLET | userId={} | currency={}", userId, request.getCurrency());
 
+        if (userId.equals(WalletConstants.COMMISSION_USER_ID) || userId.equals(WalletConstants.SYSTEM_USER_ID)) {
+            log.warn("CREATE_WALLET REJECTED | reason=SYSTEM_USER | userId={}", userId);
+            throw new IllegalArgumentException(
+                    messageSource.getMessage("error.wallet.system.creation.denied", null, Locale.getDefault()));
+        }
+
         if (walletRepository.findByUserIdAndCurrency(userId, request.getCurrency()).isPresent()) {
             log.warn("CREATE_WALLET REJECTED | reason=DUPLICATE | userId={} | currency={}", userId, request.getCurrency());
             throw new IllegalArgumentException(
