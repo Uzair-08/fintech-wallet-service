@@ -14,6 +14,8 @@ public interface WalletService {
 
     List<Wallet> getUserWallets(Integer userId);
 
+    List<Wallet> getAllWallets();
+
     Wallet getWallet(Integer walletId);
 
     Wallet deposit(Integer userId, Integer walletId, BigDecimal amount);

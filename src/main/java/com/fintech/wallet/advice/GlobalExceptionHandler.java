@@ -149,6 +149,25 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, msg("error.endpoint.not.found"));
     }
 
+    @ExceptionHandler(org.springframework.web.client.HttpStatusCodeException.class)
+    public ResponseEntity<Map<String, Object>> handleHttpStatusCodeException(org.springframework.web.client.HttpStatusCodeException ex) {
+        log.warn("EXCEPTION | type=HttpClient | status={} | content={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+        String message = msg("error.internal");
+        try {
+            if (ex.getResponseBodyAsString() != null && !ex.getResponseBodyAsString().isBlank()) {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                Map<String, Object> map = mapper.readValue(ex.getResponseBodyAsString(), Map.class);
+                if (map.containsKey("message")) {
+                    message = (String) map.get("message");
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
+        return buildResponse(status, message);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
         log.error("EXCEPTION | type=Unhandled | class={} | message={}", ex.getClass().getSimpleName(), ex.getMessage(), ex);

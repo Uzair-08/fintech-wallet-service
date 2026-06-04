@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -48,5 +49,13 @@ public class AdminWalletController {
     @Operation(summary = "Get total platform commission revenue by currency")
     public ResponseEntity<Map<Currency, BigDecimal>> getRevenueMetrics() {
         return ResponseEntity.ok(walletService.getRevenueMetrics());
+    }
+
+    @GetMapping("/all")
+    @Operation(summary = "Get all platform wallets")
+    public ResponseEntity<List<WalletResponse>> getAllWallets() {
+        return ResponseEntity.ok(walletService.getAllWallets().stream()
+                .map(entityMapper::toWalletResponse)
+                .toList());
     }
 }

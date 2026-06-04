@@ -65,6 +65,11 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    public List<Wallet> getAllWallets() {
+        return walletRepository.findAll();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Wallet getWallet(Integer walletId) {
         return walletRepository.findById(walletId)

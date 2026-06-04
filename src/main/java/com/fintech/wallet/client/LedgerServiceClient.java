@@ -42,6 +42,9 @@ public class LedgerServiceClient {
     private TransferResponse transferFallback(TransferRequest request, Throwable t) {
         log.error("LEDGER_CLIENT | CIRCUIT OPEN | from={} | to={} | error={}",
                 request.getFromWalletId(), request.getToWalletId(), t.getMessage());
+        if (t instanceof org.springframework.web.client.HttpStatusCodeException) {
+            throw (org.springframework.web.client.HttpStatusCodeException) t;
+        }
         throw new RuntimeException(messageSource.getMessage("error.ledger.unavailable", null, Locale.getDefault()));
     }
 }

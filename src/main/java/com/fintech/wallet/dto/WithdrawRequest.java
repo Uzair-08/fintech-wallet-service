@@ -1,7 +1,7 @@
 package com.fintech.wallet.dto;
 
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -10,6 +10,6 @@ import java.math.BigDecimal;
 public class WithdrawRequest {
 
     @NotNull
-    @DecimalMin(value = "0.00000001", message = "{validation.amount.positive}")
+    @Positive(message = "{validation.amount.positive}")
     private BigDecimal amount;
 }
